@@ -1,0 +1,11 @@
+Bu paket GitHub Actions ile derleme için hazırlanmıştır.
+
+1) ZIP'i çıkartın ve içindeki her şeyi GitHub deposunun köküne yükleyin. .github klasörünü atlamayın.
+2) GitHub > Actions > Pocket X360 Builds > Run workflow.
+3) İş tamamlanınca Artifacts alanından Android APK ve Windows EXE'yi indirin.
+4) v1.0.0 gibi bir tag gönderirseniz aynı dosyalar GitHub Releases sayfasına eklenir.
+
+Android APK: android-app/app/build/outputs/apk/debug/app-debug.apk
+Windows EXE: dist/PocketX360.exe
+
+Windows sanal Xbox gamepad sürücüsü (ViGEmBus) ayrı kurulmalıdır. Sürücü EXE'ye dahil değildir.

@@ -1,0 +1,9 @@
+.venv/
+.build-venv/
+__pycache__/
+build/
+dist/
+*.spec.bak
+android-app/.gradle/
+android-app/local.properties
+android-app/**/build/

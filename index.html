@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090d17">
+  <title>Pocket X360 — Mobil Kontrolcü</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d17;
+      --panel: #111827;
+      --panel-2: #182235;
+      --line: rgba(255,255,255,.09);
+      --muted: #8c9ab2;
+      --text: #eff4ff;
+      --accent: #78e0bd;
+      --btn-size: 74px;
+      --stick-size: 132px;
+      --control-opacity: .94;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { width:100%; min-height:100%; margin:0; background:var(--bg); color:var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; overscroll-behavior:none; }
+    body { min-height:100svh; touch-action:pan-y; background:radial-gradient(ellipse at 50% -25%, #1b3150 0%, transparent 52%), var(--bg); }
+    button, input { font:inherit; }
+    button { color:inherit; }
+    .shell { max-width:1100px; margin:0 auto; padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+    .brand-mark { width:38px; height:38px; flex:0 0 auto; display:grid; place-items:center; border-radius:13px; color:#07130f; background:var(--accent); font-size:19px; font-weight:1000; box-shadow:0 8px 30px rgba(120,224,189,.18); }
+    .brand-name { font-size:15px; font-weight:850; letter-spacing:.12em; }
+    .brand-sub { margin-top:2px; color:var(--muted); font-size:10px; letter-spacing:.13em; }
+    .top-actions { display:flex; gap:7px; align-items:center; }
+    .status { display:flex; align-items:center; gap:7px; border:1px solid var(--line); padding:8px 10px; border-radius:100px; color:var(--muted); font-size:11px; white-space:nowrap; background:rgba(17,24,39,.7); }
+    .dot { width:7px; height:7px; border-radius:50%; background:#e1a45c; box-shadow:0 0 0 4px rgba(225,164,92,.1); }
+    .status.connected { color:var(--accent); border-color:rgba(120,224,189,.22); }
+    .status.connected .dot { background:var(--accent); box-shadow:0 0 0 4px rgba(120,224,189,.1); }
+    .icon-btn { width:38px; height:38px; border:1px solid var(--line); border-radius:12px; background:rgba(17,24,39,.8); display:grid; place-items:center; cursor:pointer; font-size:16px; }
+    .icon-btn:active { transform:scale(.96); }
+    .panel { background:linear-gradient(145deg, rgba(22,32,50,.94), rgba(13,20,33,.94)); border:1px solid var(--line); border-radius:20px; box-shadow:0 18px 60px rgba(0,0,0,.22); }
+    .pair-screen { max-width:440px; margin: min(12vh,100px) auto 0; padding:26px; }
+    .eyebrow { color:var(--accent); font-size:10px; letter-spacing:.2em; font-weight:850; text-transform:uppercase; }
+    h1 { margin:9px 0 8px; font-size:27px; letter-spacing:-.04em; }
+    .subtext { color:var(--muted); font-size:13px; line-height:1.55; }
+    .pair-row { display:flex; gap:9px; margin-top:21px; }
+    .pin-input { min-width:0; flex:1; background:#0a111e; border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:14px; font-size:22px; font-weight:850; letter-spacing:.28em; text-align:center; color:var(--text); outline:none; }
+    .pin-input:focus { border-color:var(--accent); }
+    .primary { border:0; border-radius:12px; padding:0 18px; background:var(--accent); color:#07130f; font-weight:850; cursor:pointer; }
+    .primary:active { transform:scale(.98); }
+    .message { min-height:20px; margin-top:12px; color:var(--muted); font-size:12px; line-height:1.45; }
+    .hint { border-top:1px solid var(--line); margin-top:18px; padding-top:15px; color:#7888a2; font-size:11px; line-height:1.55; }
+    #controller { display:none; }
+    .controller-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+    .game-title { font-size:12px; color:var(--muted); letter-spacing:.11em; font-weight:800; }
+    .layout-tip { font-size:10px; color:#6e7d96; }
+    .deck { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .side { min-width:0; padding:14px 12px 12px; position:relative; overflow:hidden; }
+    .side::before { content:""; position:absolute; width:180px; height:180px; border-radius:50%; filter:blur(55px); opacity:.08; pointer-events:none; }
+    .left-side::before { background:#47a9ff; left:-80px; bottom:-100px; }
+    .right-side::before { background:#78e0bd; right:-80px; bottom:-100px; }
+    .shoulders { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:18px; }
+    .shoulder-group { display:flex; align-items:center; gap:7px; }
+    .mini-label { color:#64748c; font-size:9px; font-weight:800; letter-spacing:.12em; }
+    .shoulder-btn { border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.07); border-radius:9px; min-width:48px; height:32px; font-size:11px; font-weight:850; color:#c6d2e6; touch-action:none; opacity:var(--control-opacity); }
+    .shoulder-btn.active { background:var(--accent); border-color:var(--accent); color:#07130f; }
+    .left-controls { display:flex; justify-content:space-around; align-items:center; gap:6px; min-height:calc(var(--stick-size) + 16px); }
+    .dpad { width:calc(var(--btn-size) * 1.75); height:calc(var(--btn-size) * 1.75); position:relative; flex:0 0 auto; }
+    .dpad-btn { position:absolute; width:var(--btn-size); height:var(--btn-size); border:1px solid rgba(255,255,255,.11); border-radius:13px; background:rgba(78,100,132,.24); color:#d9e5f8; font-size:22px; font-weight:700; touch-action:none; opacity:var(--control-opacity); }
+    .dpad-btn.active { background:var(--accent); border-color:var(--accent); color:#07130f; }
+    .dpad-up { left:50%; top:0; transform:translateX(-50%); }
+    .dpad-down { left:50%; bottom:0; transform:translateX(-50%); }
+    .dpad-left { left:0; top:50%; transform:translateY(-50%); }
+    .dpad-right { right:0; top:50%; transform:translateY(-50%); }
+    .dpad-center { position:absolute; left:50%; top:50%; width:calc(var(--btn-size) * .48); height:calc(var(--btn-size) * .48); transform:translate(-50%,-50%); border-radius:50%; background:#26344a; border:1px solid rgba(255,255,255,.08); pointer-events:none; }
+    .stick-wrap { display:flex; flex-direction:column; align-items:center; gap:8px; min-width:0; }
+    .stick-pad { width:var(--stick-size); height:var(--stick-size); max-width:42vw; max-height:42vw; border-radius:50%; background:radial-gradient(circle at 45% 40%, #2b3b53, #111b2b 70%); border:1px solid rgba(255,255,255,.13); box-shadow:inset 0 8px 20px rgba(0,0,0,.26), 0 8px 24px rgba(0,0,0,.18); position:relative; touch-action:none; opacity:var(--control-opacity); }
+    .stick-pad::after { content:""; position:absolute; inset:13%; border:1px dashed rgba(255,255,255,.1); border-radius:50%; pointer-events:none; }
+    .stick-knob { position:absolute; width:42%; height:42%; top:50%; left:50%; transform:translate(-50%,-50%); border-radius:50%; background:linear-gradient(145deg,#526882,#243349); border:1px solid rgba(255,255,255,.22); box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 1px 2px rgba(255,255,255,.16); pointer-events:none; }
+    .stick-pad.moving .stick-knob { background:linear-gradient(145deg,#8ce7c8,#398f79); }
+    .control-label { color:#76869f; font-size:9px; letter-spacing:.16em; font-weight:850; }
+    .center-bar { display:flex; justify-content:center; align-items:center; gap:10px; margin:12px 0; }
+    .center-btn { min-width:75px; height:29px; padding:0 15px; border-radius:100px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.05); color:#a6b4c9; font-size:10px; font-weight:800; touch-action:none; }
+    .center-btn.active { background:var(--accent); color:#08130f; border-color:var(--accent); }
+    .right-controls { display:flex; justify-content:space-around; align-items:center; gap:5px; min-height:calc(var(--stick-size) + 16px); }
+    .face-cluster { width:calc(var(--btn-size) * 2.35); height:calc(var(--btn-size) * 2.35); position:relative; flex:0 0 auto; }
+    .face-btn { width:var(--btn-size); height:var(--btn-size); position:absolute; border-radius:50%; border:1px solid rgba(255,255,255,.15); box-shadow:0 6px 14px rgba(0,0,0,.2), inset 0 1px 1px rgba(255,255,255,.14); font-size:21px; font-weight:950; touch-action:none; opacity:var(--control-opacity); }
+    .face-btn.active { filter:brightness(1.3); transform:scale(.94); }
+    .face-y { left:50%; top:0; transform:translateX(-50%); background:#cfad48; color:#1a1609; }
+    .face-b { right:0; top:50%; transform:translateY(-50%); background:#d85e6a; color:#21080c; }
+    .face-a { left:50%; bottom:0; transform:translateX(-50%); background:#63be82; color:#07170d; }
+    .face-x { left:0; top:50%; transform:translateY(-50%); background:#659be0; color:#071323; }
+    .trigger-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:15px; }
+    .trigger { display:flex; align-items:center; gap:8px; min-width:0; }
+    .trigger label { color:#8291a8; font-size:10px; font-weight:850; }
+    .trigger input { width:100%; min-width:30px; accent-color:var(--accent); }
+    .settings-panel { display:none; margin-top:12px; padding:16px; }
+    .settings-panel.open { display:block; }
+    .settings-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .settings-title { font-weight:850; font-size:13px; }
+    .setting-row { display:grid; grid-template-columns:112px 1fr 42px; align-items:center; gap:10px; margin:13px 0; }
+    .setting-row label { font-size:11px; color:#aab7ca; }
+    .setting-row input { width:100%; accent-color:var(--accent); }
+    .setting-value { text-align:right; font-size:11px; color:var(--accent); font-variant-numeric:tabular-nums; }
+    .secondary { border:1px solid var(--line); color:#aebbd0; background:rgba(255,255,255,.04); padding:8px 11px; border-radius:10px; font-size:11px; cursor:pointer; }
+    .footer { text-align:center; padding:13px 0 2px; color:#53627a; font-size:9px; letter-spacing:.06em; }
+    .notice { display:none; padding:10px 12px; margin-top:10px; border-radius:11px; border:1px solid rgba(224,167,95,.22); color:#e5bd8a; background:rgba(224,167,95,.08); font-size:11px; line-height:1.45; }
+    .notice.show { display:block; }
+    .disconnect { color:#d99099; border-color:rgba(217,144,153,.24); }
+    @media (max-width:680px) {
+      .shell { padding-left:9px; padding-right:9px; }
+      .topbar { margin-bottom:9px; }
+      .brand-name { font-size:13px; }
+      .status { padding:7px 9px; font-size:10px; }
+      .deck { gap:8px; }
+      .side { padding:11px 7px 10px; border-radius:16px; }
+      .shoulders { margin-bottom:12px; }
+      .left-controls,.right-controls { gap:2px; }
+      .dpad { width:calc(var(--btn-size) * 1.55); height:calc(var(--btn-size) * 1.55); }
+      .dpad-btn { border-radius:10px; }
+      .face-cluster { width:calc(var(--btn-size) * 2.1); height:calc(var(--btn-size) * 2.1); }
+      .trigger-row { gap:8px; margin-top:10px; }
+      .trigger { gap:4px; }
+    }
+    @media (orientation:portrait) and (max-width:520px) {
+      .shell { padding-top:max(8px,env(safe-area-inset-top)); }
+      .deck { grid-template-columns:1fr; }
+      .side { padding:10px 10px; }
+      .left-controls,.right-controls { justify-content:space-evenly; min-height:calc(var(--stick-size) + 8px); }
+      .shoulders { margin-bottom:9px; }
+      .center-bar { margin:8px 0; }
+      .layout-tip { display:none; }
+    }
+    @media (max-width:360px) {
+      :root { --btn-size:62px; --stick-size:112px; }
+      .setting-row { grid-template-columns:94px 1fr 36px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div><div class="brand-name">POCKET X360</div><div class="brand-sub">MOBILE GAMEPAD</div></div>
+      </div>
+      <div class="top-actions">
+        <div class="status" id="status"><span class="dot"></span><span id="statusText">Bağlı değil</span></div>
+        <button class="icon-btn" id="settingsToggle" aria-label="Ayarları aç" title="Kontrol ayarları">⚙</button>
+      </div>
+    </header>
+
+    <section class="panel pair-screen" id="pairScreen">
+      <div class="eyebrow">Local network controller</div>
+      <h1>Telefonunu bağla.</h1>
+      <div class="subtext">PC'de açık olan Pocket X360 penceresindeki 6 haneli kodu gir. Telefon ve bilgisayar aynı Wi‑Fi ağında olmalı.</div>
+      <form class="pair-row" id="pairForm">
+        <input class="pin-input" id="pinInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="6 haneli eşleştirme kodu" required>
+        <button class="primary" type="submit">Bağlan</button>
+      </form>
+      <div class="message" id="pairMessage">PC'deki terminalde gösterilen PIN kodunu kullan.</div>
+      <div class="hint">Bağlantı yalnızca yerel ağ üzerinden kurulur. İnternete veya buluta veri gönderilmez. Aynı anda tek telefon kontrol edebilir.</div>
+    </section>
+
+    <section id="controller">
+      <div class="controller-head"><div class="game-title">XBOX 360 • TOUCH CONTROLLER</div><div class="layout-tip">Daha rahat kullanım için telefonu yatay çevir</div></div>
+      <div class="deck">
+        <section class="panel side left-side">
+          <div class="shoulders">
+            <div class="shoulder-group"><button class="shoulder-btn" data-button="LB">LB</button></div>
+            <div class="mini-label">LEFT SIDE</div>
+          </div>
+          <div class="left-controls">
+            <div class="dpad" aria-label="Yön tuşları">
+              <button class="dpad-btn dpad-up" data-button="UP" aria-label="Yukarı">▲</button>
+              <button class="dpad-btn dpad-down" data-button="DOWN" aria-label="Aşağı">▼</button>
+              <button class="dpad-btn dpad-left" data-button="LEFT" aria-label="Sol">◀</button>
+              <button class="dpad-btn dpad-right" data-button="RIGHT" aria-label="Sağ">▶</button>
+              <div class="dpad-center"></div>
+            </div>
+            <div class="stick-wrap">
+              <div class="stick-pad" data-stick="left" aria-label="Sol analog">
+                <div class="stick-knob"></div>
+              </div>
+              <div class="control-label">L STICK</div>
+            </div>
+          </div>
+          <div class="trigger-row">
+            <div class="trigger"><label for="lt">LT</label><input id="lt" type="range" min="0" max="100" value="0"></div>
+            <div class="trigger"><label for="rt">RT</label><input id="rt" type="range" min="0" max="100" value="0"></div>
+          </div>
+        </section>
+
+        <section class="panel side right-side">
+          <div class="shoulders">
+            <div class="mini-label">RIGHT SIDE</div>
+            <div class="shoulder-group"><button class="shoulder-btn" data-button="RB">RB</button></div>
+          </div>
+          <div class="right-controls">
+            <div class="stick-wrap">
+              <div class="stick-pad" data-stick="right" aria-label="Sağ analog">
+                <div class="stick-knob"></div>
+              </div>
+              <div class="control-label">R STICK</div>
+            </div>
+            <div class="face-cluster" aria-label="ABXY tuşları">
+              <button class="face-btn face-y" data-button="Y">Y</button>
+              <button class="face-btn face-b" data-button="B">B</button>
+              <button class="face-btn face-a" data-button="A">A</button>
+              <button class="face-btn face-x" data-button="X">X</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="center-bar">
+        <button class="center-btn" data-button="BACK">BACK</button>
+        <button class="center-btn" data-button="START">START</button>
+        <button class="center-btn" data-button="L3">L3</button>
+        <button class="center-btn" data-button="R3">R3</button>
+      </div>
+      <div class="notice" id="driverNotice"></div>
+    </section>
+
+    <section class="panel settings-panel" id="settingsPanel">
+      <div class="settings-head"><div class="settings-title">Kontrol özelleştirme</div><button class="secondary" id="closeSettings">Kapat</button></div>
+      <div class="setting-row"><label for="buttonSize">Tuş boyutu</label><input id="buttonSize" type="range" min="54" max="104" value="74"><span class="setting-value" id="buttonSizeValue">74 px</span></div>
+      <div class="setting-row"><label for="stickSize">Analog boyutu</label><input id="stickSize" type="range" min="100" max="190" value="132"><span class="setting-value" id="stickSizeValue">132 px</span></div>
+      <div class="setting-row"><label for="opacity">Tuş görünürlüğü</label><input id="opacity" type="range" min="45" max="100" value="94"><span class="setting-value" id="opacityValue">94%</span></div>
+      <div class="setting-row"><label for="deadzone">Analog ölü alanı</label><input id="deadzone" type="range" min="0" max="25" value="7"><span class="setting-value" id="deadzoneValue">7%</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px"><span class="subtext" style="font-size:11px">Ayarlar bu telefonda saklanır.</span><button class="secondary" id="resetSettings">Varsayılana dön</button></div>
+    </section>
+    <div class="footer">POCKET X360 · SAME WI-FI · LOCAL CONNECTION</div>
+  </main>
+
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const status = $('#status');
+      const statusText = $('#statusText');
+      const pairScreen = $('#pairScreen');
+      const controller = $('#controller');
+      const pairMessage = $('#pairMessage');
+      const driverNotice = $('#driverNotice');
+      let ws = null;
+      let connected = false;
+      let reconnecting = false;
+
+      const defaults = { buttonSize: 74, stickSize: 132, opacity: 94, deadzone: 7 };
+      let settings = { ...defaults };
+      try { settings = { ...defaults, ...JSON.parse(localStorage.getItem('pocket-x360-settings') || '{}') }; } catch (_) {}
+
+      function send(data) {
+        if (ws && ws.readyState === WebSocket.OPEN && connected) ws.send(JSON.stringify(data));
+      }
+      function setStatus(isConnected, label) {
+        status.classList.toggle('connected', isConnected);
+        statusText.textContent = label;
+      }
+      function setConnected(ok, data = {}) {
+        connected = ok;
+        pairScreen.style.display = ok ? 'none' : 'block';
+        controller.style.display = ok ? 'block' : 'none';
+        setStatus(ok, ok ? 'Bağlandı' : 'Bağlı değil');
+        if (ok && !data.virtual_controller) {
+          driverNotice.textContent = 'Telefon bağlandı ama PC tarafında sanal Xbox sürücüsü hazır değil. PC terminalindeki uyarıyı ve README_TR.md dosyasını kontrol et.';
+          driverNotice.classList.add('show');
+        } else {
+          driverNotice.classList.remove('show');
+        }
+      }
+
+      function connect(pin) {
+        if (ws) { try { ws.close(); } catch (_) {} }
+        const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        ws = new WebSocket(`${scheme}//${location.host}/ws`);
+        setStatus(false, 'Bağlanıyor');
+        ws.addEventListener('open', () => ws.send(JSON.stringify({ type: 'auth', pin })));
+        ws.addEventListener('message', (event) => {
+          let data;
+          try { data = JSON.parse(event.data); } catch (_) { return; }
+          if (data.type === 'auth' && data.ok) {
+            setConnected(true, data);
+            pairMessage.textContent = 'Bağlantı kuruldu.';
+          } else if (data.type === 'auth' && !data.ok) {
+            pairMessage.textContent = data.message || 'Bağlantı reddedildi.';
+            setStatus(false, 'Bağlanamadı');
+          }
+        });
+        ws.addEventListener('close', () => {
+          const wasConnected = connected;
+          setConnected(false);
+          if (wasConnected) pairMessage.textContent = 'Bağlantı kesildi. Yeniden bağlanmak için PIN kodunu gir.';
+          if (reconnecting) return;
+        });
+        ws.addEventListener('error', () => {
+          pairMessage.textContent = 'Sunucuya ulaşılamadı. PC uygulamasının açık olduğunu ve aynı Wi‑Fi ağında olduğunuzu kontrol edin.';
+        });
+      }
+
+      $('#pairForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const pin = $('#pinInput').value.replace(/\D/g, '').slice(0, 6);
+        if (pin.length !== 6) { pairMessage.textContent = '6 haneli kodu gir.'; return; }
+        connect(pin);
+      });
+
+      function holdButton(element) {
+        const name = element.dataset.button;
+        if (!name || name.endsWith('_LABEL')) return;
+        let pointer = null;
+        const down = (event) => {
+          event.preventDefault();
+          if (pointer !== null) return;
+          pointer = event.pointerId;
+          try { element.setPointerCapture(pointer); } catch (_) {}
+          element.classList.add('active');
+          send({ type: 'button', button: name, pressed: true });
+        };
+        const up = (event) => {
+          if (pointer === null || (event && event.pointerId !== undefined && event.pointerId !== pointer)) return;
+          if (event) event.preventDefault();
+          pointer = null;
+          element.classList.remove('active');
+          send({ type: 'button', button: name, pressed: false });
+        };
+        element.addEventListener('pointerdown', down);
+        element.addEventListener('pointerup', up);
+        element.addEventListener('pointercancel', up);
+        element.addEventListener('lostpointercapture', up);
+        element.addEventListener('contextmenu', (event) => event.preventDefault());
+      }
+      $$('[data-button]').forEach(holdButton);
+
+      function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+      function attachStick(pad) {
+        const stick = pad.dataset.stick;
+        const knob = $('.stick-knob', pad);
+        let pointer = null;
+        let rect = null;
+        const update = (event) => {
+          rect = rect || pad.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const radius = rect.width * .34;
+          let x = clamp((event.clientX - cx) / radius, -1, 1);
+          let y = clamp((event.clientY - cy) / radius, -1, 1);
+          const magnitude = Math.hypot(x, y);
+          if (magnitude > 1) { x /= magnitude; y /= magnitude; }
+          const dz = Number(settings.deadzone) / 100;
+          if (Math.hypot(x, y) < dz) { x = 0; y = 0; }
+          knob.style.transform = `translate(calc(-50% + ${x * radius}px), calc(-50% + ${y * radius}px))`;
+          send({ type: 'stick', stick, x, y: -y });
+        };
+        const release = (event) => {
+          if (pointer === null || (event && event.pointerId !== undefined && event.pointerId !== pointer)) return;
+          pointer = null;
+          rect = null;
+          pad.classList.remove('moving');
+          knob.style.transform = 'translate(-50%, -50%)';
+          send({ type: 'stick', stick, x: 0, y: 0 });
+        };
+        pad.addEventListener('pointerdown', (event) => {
+          event.preventDefault();
+          if (pointer !== null) return;
+          pointer = event.pointerId;
+          rect = pad.getBoundingClientRect();
+          pad.classList.add('moving');
+          try { pad.setPointerCapture(pointer); } catch (_) {}
+          update(event);
+        });
+        pad.addEventListener('pointermove', (event) => { if (pointer === event.pointerId) { event.preventDefault(); update(event); } });
+        pad.addEventListener('pointerup', release);
+        pad.addEventListener('pointercancel', release);
+        pad.addEventListener('lostpointercapture', release);
+      }
+      $$('.stick-pad').forEach(attachStick);
+
+      function attachTrigger(id, name) {
+        const slider = $('#' + id);
+        const update = () => send({ type: 'trigger', trigger: name, value: Number(slider.value) / 100 });
+        slider.addEventListener('input', update);
+        slider.addEventListener('change', update);
+      }
+      attachTrigger('lt', 'LT');
+      attachTrigger('rt', 'RT');
+
+      function applySettings() {
+        document.documentElement.style.setProperty('--btn-size', `${settings.buttonSize}px`);
+        document.documentElement.style.setProperty('--stick-size', `${settings.stickSize}px`);
+        document.documentElement.style.setProperty('--control-opacity', String(settings.opacity / 100));
+        for (const key of Object.keys(defaults)) {
+          const input = $('#' + key);
+          const value = $('#' + key + 'Value');
+          input.value = settings[key];
+          value.textContent = key === 'buttonSize' || key === 'stickSize' ? `${settings[key]} px` : `${settings[key]}%`;
+        }
+        localStorage.setItem('pocket-x360-settings', JSON.stringify(settings));
+      }
+      for (const key of Object.keys(defaults)) {
+        $('#' + key).addEventListener('input', (event) => {
+          settings[key] = Number(event.target.value);
+          applySettings();
+        });
+      }
+      applySettings();
+
+      $('#settingsToggle').addEventListener('click', () => $('#settingsPanel').classList.toggle('open'));
+      $('#closeSettings').addEventListener('click', () => $('#settingsPanel').classList.remove('open'));
+      $('#resetSettings').addEventListener('click', () => { settings = { ...defaults }; applySettings(); });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          // Do not leave held controls stuck when the phone changes tabs or locks.
+          $$('.stick-pad').forEach((pad) => {
+            $('.stick-knob', pad).style.transform = 'translate(-50%, -50%)';
+            send({ type: 'stick', stick: pad.dataset.stick, x: 0, y: 0 });
+          });
+          $$('[data-button]').forEach((element) => {
+            if (element.classList.contains('active')) {
+              element.classList.remove('active');
+              send({ type: 'button', button: element.dataset.button, pressed: false });
+            }
+          });
+          ['lt', 'rt'].forEach((id) => { $('#' + id).value = 0; send({ type: 'trigger', trigger: id.toUpperCase(), value: 0 }); });
+        }
+      });
+
+      window.addEventListener('pagehide', () => { if (ws) ws.close(); });
+    })();
+  </script>
+</body>
+</html>
